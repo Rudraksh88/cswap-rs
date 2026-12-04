@@ -1,7 +1,7 @@
 // Design harness: renders the widget's popup over a blurred wallpaper the
 // way Plasma's glass dialog does, then saves a PNG and quits.
 //   QML_XHR_ALLOW_FILE_READ=1 qml Harness.qml -- --payload=P --wall=W --out=O [--busy=N] [--notice=T] [--light]
-//     [--hide=EMAIL,EMAIL] (hidden accounts)  [--open=EMAIL|-] (expanded account)
+//     [--hide=EMAIL,EMAIL] (hidden accounts)
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
@@ -128,7 +128,6 @@ Window {
         xhr.send()
         root.payload = JSON.parse(xhr.responseText)
         root.expanded = true
-        if (arg("open", "") !== "") full.openKey = arg("open", "")
         shoot.start()
     }
 }

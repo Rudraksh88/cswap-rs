@@ -1,55 +1,56 @@
 import QtQuick
 
-// A footer item ("… Settings…", "Quit …" in the reference), in panel
-// coordinates: 24 px tall, 13 px label 14.5 px from the panel edge, optional
-// grey detail right-aligned 15 px from the other edge. Hover draws the same
-// rounded highlight as the expanded account row, 7 px inside the panel.
+// A menu item with the Kvantum menu's metrics (the "Rancho" liquid-glass
+// theme), in panel coordinates; `menu` is the PopupContent with the shared
+// values. 11 pt label at the text inset, optional grey detail right-aligned,
+// a concentric squircle highlight on hover.
 Item {
     id: row
     property string text
     property string detail: ""
     signal clicked()
 
-    width: parent ? parent.width : 300
-    height: 24
-    opacity: enabled ? 1 : 0.45
+    width: parent ? parent.width : 320
+    height: menu.itemH
+    opacity: enabled ? 1 : 0.6     // menu_disabled_opacity
 
-    Rectangle {
-        x: 7
-        width: parent.width - 14.5
-        height: parent.height
-        radius: 8
-        color: Qt.rgba(1, 1, 1, 0.09)
-        visible: mouse.containsMouse && row.enabled
+    SquircleRect {
+        x: menu.hlX
+        y: menu.vmargin
+        width: row.width - 2 * menu.hlX
+        height: row.height - 2 * menu.vmargin
+        radius: menu.hlRadius
+        color: Qt.rgba(1, 1, 1, 0.10)
+        opacity: mouse.containsMouse && row.enabled ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 90 } }
     }
     MacLabel {
         id: label
-        x: 14.5
-        y: row.height / 2 + 4.7 - baselineOffset
-        width: Math.min(implicitWidth, (detailText.visible ? detailText.x - 10 : row.width - 15) - x)
+        x: menu.textX
+        y: row.height / 2 + 5.3 - baselineOffset
+        width: Math.min(implicitWidth, (detailText.visible ? detailText.x - 12 : menu.textR) - x)
         variant: "main"
         text: row.text
-        font.pixelSize: 13
-        __fontWeight: 450
-        font.letterSpacing: -0.1
+        font.pointSize: 11
+        __fontWeight: 580
+        font.letterSpacing: 0
         elide: Text.ElideRight
     }
     MacLabel {
         id: detailText
         visible: row.detail !== ""
-        x: row.width - 15 - implicitWidth
+        x: menu.textR - implicitWidth
         anchors.baseline: label.baseline
         variant: "sub"
         text: row.detail
-        font.pixelSize: 11
-        __fontWeight: 400
-        font.letterSpacing: 0
+        font.pointSize: 10
+        __fontWeight: 450
     }
     MouseArea {
         id: mouse
-        anchors.fill: parent
-        anchors.leftMargin: 7
-        anchors.rightMargin: 7.5
+        x: menu.hlX
+        width: row.width - 2 * menu.hlX
+        height: row.height
         hoverEnabled: true
         enabled: row.enabled
         onClicked: row.clicked()

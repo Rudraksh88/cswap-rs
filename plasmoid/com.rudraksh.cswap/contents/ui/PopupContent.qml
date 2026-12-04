@@ -3,16 +3,36 @@ import QtQuick.Layouts
 import QtQuick.Window
 import "logic.js" as L
 
-// The menu, laid out on docs/ref/target-zoundry-menu.png (logical px measured
-// at 2x): a 300 px panel; bold title and grey subtitle 16.5 px in, a 1 px
-// separator inset 14 px; one block per account on a 60.5 px pitch; footer
-// items on 24 px. Everything is placed in panel coordinates: `panel` sits at
-// the window's origin, so the surface's padding (the glass's, or the theme
-// frame's) only decides how far the item reaches, not where things land.
+// The menu. The header keeps the layout of docs/ref/target-zoundry-menu.png
+// (bold title and grey subtitle 16.5 px in); the items below it take the
+// metrics of the user's Kvantum menu (~/.config/Kvantum/Rancho, the liquid
+// glass one): 11 pt text, 25.5 px items, 14 px separators, and a highlight
+// 8.2 px inside the surface whose squircle corners are concentric with it.
+// Everything is placed in panel coordinates: `body` sits at the window's
+// origin, so the surface's padding (the glass's, or the theme frame's) only
+// decides how far the item reaches, not where things land.
 Item {
     id: menu
 
-    readonly property real panelW: 300
+    readonly property real panelW: 320
+
+    // The surface: plasmaglassrc [General] Inset=1, Radius=18.
+    readonly property real bodyInset: 1
+    readonly property real surfaceRadius: 18
+    // Kvantum (Rancho.kvconfig): the highlight sits menu frame 6 +
+    // menu_highlight_hmargin 2.2 inside the menu, with corners concentric with
+    // the menu's (menu_highlight_concentric: radius = surface's - that gap,
+    // superellipse of menu_squircle_k 0.757); its vertical margin is 0.2.
+    // Text starts frame 6 + item frame 2 + text margin 12 in, and ends
+    // frame 6 + item frame 8 + text margin 6 before the other side. An item is
+    // the font's height (~18 px at 11 pt) + 2 x menu_item_vpadding 3.8.
+    readonly property real hlGap: 8.2
+    readonly property real hlX: bodyInset + hlGap
+    readonly property real hlRadius: surfaceRadius - hlGap
+    readonly property real vmargin: 0.2
+    readonly property real textX: bodyInset + 20
+    readonly property real textR: panelW - bodyInset - 20
+    readonly property real itemH: 25.5
     // PlasmaWindow (AppletPopup) exposes its padding; elsewhere (desktop,
     // design harness) assume the Zephyr frame's 4 / 8.
     readonly property var win: Window.window
@@ -29,10 +49,6 @@ Item {
         for (const g of root.instances) n += g.sessions
         return n
     }
-    // The open account: "" follows the account in use, "-" closes all.
-    property string openKey: ""
-    readonly property string openEmail: openKey === "" ? (root.activeAccount ? root.activeAccount.email : "") : openKey
-
     readonly property string subtitle: {
         if (root.errorText !== "") return root.errorText
         if (!root.payload) return "Loading…"
@@ -54,21 +70,22 @@ Item {
     Connections {
         target: root
         function onPopupShownChanged() {
-            if (!root.popupShown) return
-            menu.openKey = ""
-            amoeba.pulse()
+            if (root.popupShown) amoeba.pulse()
         }
     }
 
+    // the header's rule, and Kvantum's separator item (menu_separator_height
+    // 14, a 1 px line in the middle)
+    component Rule: Rectangle {
+        x: 14
+        width: menu.panelW - 28
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.10)
+    }
     component Separator: Item {
         width: menu.panelW
-        height: 1
-        Rectangle {
-            x: 14
-            width: parent.width - 28
-            height: 1
-            color: Qt.rgba(1, 1, 1, 0.10)
-        }
+        height: 14
+        Rule { y: 6.5 }
     }
 
     Column {
@@ -100,14 +117,13 @@ Item {
                 __fontWeight: 400
                 elide: Text.ElideRight
             }
-            Rectangle {
+            // the amoeba refreshes on click: it grows a little under the
+            // pointer and sinks while pressed
+            Item {
                 id: refreshHit
                 width: 28; height: 28
-                radius: 14
-                x: 285 - width + 3
+                x: menu.panelW - 26 - width / 2
                 y: 27.5 - height / 2
-                color: Qt.rgba(1, 1, 1, refreshMouse.containsMouse ? 0.09 : 0)
-                Behavior on color { ColorAnimation { duration: 120 } }
                 AnimatedLogo {
                     id: amoeba
                     anchors.centerIn: parent
@@ -115,6 +131,14 @@ Item {
                     color: "#D97757"
                     breathing: root.fetching
                     spinning: root.busyNumber !== ""
+                    scale: refreshMouse.pressed ? 0.88 : (refreshMouse.containsMouse ? 1.12 : 1)
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: refreshMouse.pressed ? 140 : 220
+                            easing.type: refreshMouse.pressed ? Easing.OutQuad : Easing.OutBack
+                            easing.overshoot: 1.6
+                        }
+                    }
                 }
                 MouseArea {
                     id: refreshMouse
@@ -124,21 +148,21 @@ Item {
                 }
             }
         }
-        Separator {}
-        Item { width: 1; height: 6 }
+        Item {
+            width: menu.panelW
+            height: 1
+            Rule {}
+        }
+        Item { width: 1; height: 5 }
 
         // ---- accounts -----------------------------------------------------------------
         Repeater {
             model: menu.accounts
             AccountBlock {
                 required property var modelData
-                required property int index
                 acct: modelData
-                first: index === 0
-                open: modelData.email === menu.openEmail
                 busy: root.busyNumber === String(modelData.number)
-                onToggle: menu.openKey = open ? "-" : modelData.email
-                onAct: {
+                onActivated: {
                     if (dead) { root.closePopup(); root.inTerminal("login " + modelData.number) }
                     else root.switchTo(modelData)
                 }
@@ -147,21 +171,20 @@ Item {
         Item {
             visible: menu.accounts.length === 0 && !!root.payload
             width: menu.panelW
-            height: 30
+            height: menu.itemH
             MacLabel {
-                x: 16.5
-                y: 17 - baselineOffset
+                x: menu.textX
+                y: menu.itemH / 2 + 5.3 - baselineOffset
                 variant: "sub"
                 text: "No accounts yet"
-                font.pixelSize: 11
-                __fontWeight: 400
+                font.pointSize: 11
+                __fontWeight: 450
             }
         }
 
         // ---- footer -------------------------------------------------------------------------
-        Item { width: 1; height: 2 }
+        Item { width: 1; height: 1 }
         Separator {}
-        Item { width: 1; height: 4 }
         MenuRow {
             visible: menu.best !== null
             text: menu.best ? "Switch to " + L.displayName(menu.best.acct, root.accounts) : ""
@@ -181,7 +204,9 @@ Item {
             text: "Settings…"
             onClicked: { root.closePopup(); root.openSettings() }
         }
-        Item { width: 1; height: 5.5 }
+        // menu_top_inset 8 (it applies to both ends) + the surface's inset,
+        // less the highlight's vertical margin
+        Item { width: 1; height: menu.bodyInset + 8 - menu.vmargin }
     }
 
     // transient notice, over the footer
@@ -192,15 +217,15 @@ Item {
         opacity: root.notice !== "" ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 180 } }
         width: Math.min(menu.panelW - 32, noticeLabel.implicitWidth + 24)
-        height: 24
-        radius: 12
+        height: 26
+        radius: 13
         color: "#3A7BF6"
         MacLabel {
             id: noticeLabel
             anchors.centerIn: parent
             width: Math.min(implicitWidth, menu.panelW - 56)
             variant: "main"
-            font.pixelSize: 11
+            font.pointSize: 10
             __fontWeight: 600
             elide: Text.ElideRight
             text: root.notice

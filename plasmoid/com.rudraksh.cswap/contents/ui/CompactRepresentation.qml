@@ -16,8 +16,9 @@ MouseArea {
     readonly property bool hot: pct >= 90
     readonly property bool showRing: Plasmoid.configuration.showRing && pct >= 0
     readonly property bool showPercent: Plasmoid.configuration.showPercent && pct >= 0 && (!vertical || root.squareIcon)
+    // one px over the space the panel or tray gives the icon
     readonly property real box: Math.min(root.squareIcon ? Math.min(width, height) : (vertical ? width : height),
-                                         Kirigami.Units.iconSizes.medium + 2)
+                                         Kirigami.Units.iconSizes.medium + 2) + 1
     readonly property color glyph: Plasmoid.configuration.panelIconStyle === 1 ? theme.coral : Kirigami.Theme.textColor
     readonly property var colors: hot ? [theme.red, "#FFB3A8"] : (w ? theme.ringColors(w.key) : theme.ringColors("5h"))
     property bool wasOpen: false

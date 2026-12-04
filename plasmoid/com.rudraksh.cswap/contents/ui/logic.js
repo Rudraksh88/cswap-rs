@@ -87,27 +87,6 @@ function bestCandidate(accounts, active) {
     return best
 }
 
-function shortReset(w) {
-    if (!w) return ""
-    if (w.countdown) return "in " + w.countdown
-    return w.clock || ""
-}
-
-// One line under an account tile's name.
-function tileSubtitle(a) {
-    if (a.usageStatus === "relogin_required") return "Sign in again"
-    if (a.disabled) return "Paused"
-    const u = usageOf(a)
-    if (!u) return a.usageStatus === "api_key" ? "API key" : "No reading yet"
-    const w5 = pct(u.fiveHour), w7 = pct(u.sevenDay)
-    if (w7 >= 100) return "Weekly full · " + (u.sevenDay.countdown || "")
-    if (w5 >= 100) return "5-hour full · " + (u.fiveHour.countdown || "")
-    const parts = []
-    if (w5 >= 0) parts.push(Math.round(w5) + "% 5h")
-    if (w7 >= 0) parts.push(Math.round(w7) + "% wk")
-    return parts.join("  ·  ")
-}
-
 function initial(a) {
     return firstToken(a.email.split("@")[0]).charAt(0).toUpperCase()
 }
@@ -124,29 +103,35 @@ function windowsOf(u) {
     return out
 }
 
-// "23h 29m" -> "23h"
-function shortCountdown(w) {
-    return w && w.countdown ? w.countdown.split(" ")[0] : ""
+// cswap's format_countdown: "6d 8h", "3h 52m", "45m"
+function formatCountdown(seconds) {
+    const t = Math.max(0, Math.floor(seconds))
+    const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60)
+    if (d > 0) return d + "d " + h + "h"
+    if (h > 0) return h + "h " + m + "m"
+    return m + "m"
 }
 
-// The grey text right of an account's name.
-function accountDetail(a) {
-    if (!a) return ""
-    if (a.usageStatus === "relogin_required") return "Sign in again"
-    if (a.disabled) return "Paused"
-    const u = usageOf(a)
-    if (!u) return a.usageStatus === "api_key" ? "API key" : "No reading yet"
-    const b = binding(u)
-    if (!b) return ""
-    const cd = shortCountdown(b.w)
-    if (b.pct >= 100) return b.label + " full" + (cd ? " · " + cd : "")
-    return b.label + (cd ? " · resets " + cd : "")
+// Seconds until a window resets, from its resetsAt (live, unlike the
+// countdown string, which is as old as the payload); NaN when unknown.
+function secondsToReset(w, now) {
+    if (!w || !w.resetsAt) return NaN
+    // JS dates take at most milliseconds; cswap writes microseconds
+    const t = Date.parse(String(w.resetsAt).replace(/\.(\d{3})\d+/, ".$1"))
+    return isNaN(t) ? NaN : (t - now) / 1000
 }
 
-// A window's line in an expanded account.
-function windowDetail(entry) {
+// One limit window as a line: {pct (0-100 for the bar), text (right side)}.
+// A window whose reset has passed since the reading shows as reset, empty.
+function windowLine(entry, now) {
     const w = entry.w
-    if (entry.spend) return "$" + Number(w.used).toFixed(2) + " of $" + Number(w.limit).toFixed(0)
-    if (w.countdown) return "resets in " + w.countdown
-    return w.clock ? "resets " + w.clock : ""
+    if (entry.spend) {
+        const p = pct(w)
+        return { pct: Math.max(p, 0), text: "$" + Number(w.used).toFixed(2) + " of $" + Number(w.limit).toFixed(0) }
+    }
+    const s = secondsToReset(w, now)
+    if (!isNaN(s) && s <= 0) return { pct: 0, text: "reset" }
+    const p = pct(w)
+    const cd = !isNaN(s) ? formatCountdown(s) : (w.countdown || "")
+    return { pct: Math.max(p, 0), text: (p < 0 ? "—" : Math.round(p) + "%") + (cd ? " · resets " + cd : "") }
 }

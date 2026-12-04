@@ -54,9 +54,10 @@ Item {
     readonly property string subtitle: {
         if (root.errorText !== "") return root.errorText
         if (!root.payload) return "Loading…"
-        if (root.fetching) return "Updating…"
+        // the count stays put; only the part after the middot changes (and
+        // is all SwapText animates)
         const n = accounts.length
-        const age = L.ageText(root.activeAccount, root.now)
+        const age = root.fetching ? "Updating…" : L.ageText(root.activeAccount, root.now)
         return (n === 1 ? "1 account" : n + " accounts") + (age ? " · " + age : "")
     }
 

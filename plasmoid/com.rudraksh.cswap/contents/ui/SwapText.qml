@@ -10,6 +10,9 @@ import QtQuick.Window
 //   then a 35 ms micro delay and the new words;
 //   enter: opacity 0 -> 1, y 5.8 -> 0 px, blur 6 -> 0 px, 403 ms,
 //          20 ms stagger, cubic-bezier(0.22, 1, 0.36, 1).
+// Only the words after the leading words the two texts share animate
+// ("2 accounts · updated 3m ago" -> "… 4m ago" moves "3m ago"); a text with
+// nothing in common ("Now using Rinku") swaps the whole line.
 // A change that lands mid-swap waits for the swap to finish, then the line
 // swaps to the latest text. Text wider than `maxWidth` swaps as one elided
 // unit instead of word by word.
@@ -28,6 +31,8 @@ Item {
     property string pending: ""
     // 0 idle, 1 exiting, 2 entering
     property int phase: 0
+    // leading words shared by the old and new text: they stay still
+    property int keep: 0
     readonly property bool live: Window.window !== null && Window.window.visible
     // every word to rest: fully shown, not moved, not blurred
     signal reset()
@@ -60,11 +65,21 @@ Item {
     }
     onLiveChanged: settle()
 
+    function words(t) { return t.split(/\s+/).filter(x => x !== "") }
+    function shared(a, b) {
+        const x = words(a), y = words(b)
+        let k = 0
+        while (k < x.length && k < y.length && x[k] === y[k]) k++
+        return k
+    }
+
     function advance() {
         if (pending === shown) { phase = 0; return }
         if (!live) { settle(); return }
+        // a whole (elided) line has no words to keep
+        keep = whole || pendingMeasure.implicitWidth > maxWidth ? 0 : shared(shown, pending)
         phase = 1
-        exitTimer.interval = exitDuration + Math.max(0, units.length - 1) * exitStagger + microDelay
+        exitTimer.interval = exitDuration + Math.max(0, units.length - keep - 1) * exitStagger + microDelay
         exitTimer.restart()
     }
     onTextChanged: {
@@ -82,7 +97,7 @@ Item {
             // so the enter is started on whatever words the line now has.
             swap.shown = swap.pending
             swap.entering()
-            enterTimer.interval = swap.enterDuration + Math.max(0, swap.units.length - 1) * swap.enterStagger
+            enterTimer.interval = swap.enterDuration + Math.max(0, swap.units.length - swap.keep - 1) * swap.enterStagger
             enterTimer.restart()
         }
     }
@@ -91,13 +106,20 @@ Item {
         onTriggered: { swap.phase = 0; swap.advance() }
     }
 
-    // measures the whole line (font, tracking, baseline)
+    // measures the whole line (font, tracking, baseline), now and next
     MenuLabel {
         id: measure
         visible: false
         hint: true
         pt: swap.pt
         text: swap.shown
+    }
+    MenuLabel {
+        id: pendingMeasure
+        visible: false
+        hint: true
+        pt: swap.pt
+        text: swap.pending
     }
 
     Row {
@@ -121,7 +143,7 @@ Item {
 
                 SequentialAnimation {
                     id: exitAnim
-                    PauseAnimation { duration: word.index * swap.exitStagger }
+                    PauseAnimation { duration: Math.max(0, word.index - swap.keep) * swap.exitStagger }
                     NumberAnimation {
                         target: word; property: "outP"; to: 1
                         duration: swap.exitDuration
@@ -131,7 +153,7 @@ Item {
                 }
                 SequentialAnimation {
                     id: enterAnim
-                    PauseAnimation { duration: word.index * swap.enterStagger }
+                    PauseAnimation { duration: Math.max(0, word.index - swap.keep) * swap.enterStagger }
                     NumberAnimation {
                         target: word; property: "inP"; from: 0; to: 1
                         duration: swap.enterDuration
@@ -141,7 +163,9 @@ Item {
                 }
                 Connections {
                     target: swap
-                    function onPhaseChanged() { if (swap.phase === 1) exitAnim.start() }
+                    function onPhaseChanged() {
+                        if (swap.phase === 1 && word.index >= swap.keep) exitAnim.start()
+                    }
                     function onReset() {
                         exitAnim.stop()
                         enterAnim.stop()
@@ -151,6 +175,7 @@ Item {
                     function onEntering() {
                         exitAnim.stop()
                         word.outP = 0
+                        if (word.index < swap.keep) { word.inP = 1; return }
                         word.inP = 0
                         enterAnim.restart()
                     }

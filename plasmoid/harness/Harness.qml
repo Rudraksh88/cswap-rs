@@ -3,7 +3,7 @@
 //   QML_XHR_ALLOW_FILE_READ=1 qml Harness.qml -- --payload=P --wall=W --out=O [--busy=N] [--notice=T] [--light]
 //     [--hide=EMAIL,EMAIL] (hidden accounts) [--no-email] [--label=EMAIL=LABEL ...]
 //     [--shoot=MS] (when to capture; --notice lands at 1900 ms)
-//     [--notice-clear=MS] (clear the notice again)
+//     [--notice-clear=MS] (clear the notice again) [--fetch-at=MS] (start a refresh)
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
@@ -135,6 +135,12 @@ Window {
         interval: 1900
         running: win.arg("notice", "") !== ""
         onTriggered: root.notice = win.arg("notice", "")
+    }
+    // --fetch-at=MS: start a refresh then ("· Updating…")
+    Timer {
+        interval: Number(win.arg("fetch-at", "0"))
+        running: interval > 0
+        onTriggered: root.fetching = true
     }
     // --notice-clear=MS: clear the notice again (a quick swap and back)
     Timer {

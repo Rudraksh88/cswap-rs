@@ -16,7 +16,7 @@ import "logic.js" as L
 Item {
     id: menu
 
-    readonly property real panelW: 320
+    readonly property real panelW: 328
 
     // The surface: plasmaglassrc [General] Inset=1, Radius=18.
     readonly property real bodyInset: 1
@@ -97,26 +97,33 @@ Item {
         width: menu.panelW
 
         // ---- header: title, subtitle, amoeba (click to refresh) ------------------
-        // The round-3 header (13 px title, 11 px subtitle, 50 px tall) scaled
-        // by hs so the title meets the menu's 11 pt; the amoeba keeps its size.
+        // The round-3 header scaled by hs so the title meets the menu's 11 pt,
+        // balanced like MusiK's full player (title over artist): a bold title
+        // (GitLab Sans' Bold instance, wght 660), a regular subtitle at ~0.93
+        // of its size, baselines ~1.2 title heights apart. The amoeba keeps
+        // its size.
         Item {
+            id: header
             readonly property real hs: 14.6667 / 13
+            readonly property real titleBase: 25 * hs
+            readonly property real subBase: titleBase + 18
             width: menu.panelW
-            height: 50 * hs
+            height: subBase + 12.4
             MenuLabel {
                 x: 16.5 * parent.hs
-                y: 25 * parent.hs - baselineOffset
+                y: header.titleBase - baselineOffset
                 text: "Claude"
                 font.pointSize: 11
-                weight: 700
+                instance: "Bold"        // wght 660
             }
             MenuLabel {
                 x: 16.5 * parent.hs
-                y: 39 * parent.hs - baselineOffset
+                y: header.subBase - baselineOffset
                 width: Math.min(implicitWidth, refreshHit.x - 8 - x)
                 hint: true
                 text: menu.subtitle
-                font.pointSize: 8.25 * parent.hs   // 11 px
+                font.pointSize: 10.2
+                instance: "Regular"
                 elide: Text.ElideRight
             }
             // the amoeba refreshes on click: it grows a little under the
@@ -125,7 +132,8 @@ Item {
                 id: refreshHit
                 width: 28; height: 28
                 x: menu.panelW - 26 - width / 2
-                y: 27.5 * parent.hs - height / 2
+                // centred on the text: title cap top to subtitle baseline
+                y: (header.titleBase - 10.7 + header.subBase) / 2 - height / 2
                 AnimatedLogo {
                     id: amoeba
                     anchors.centerIn: parent

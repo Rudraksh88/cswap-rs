@@ -32,8 +32,21 @@ cp plasmoid/claude-swap.svg "$icon_dir/claude-swap.svg"
 
 pkg=plasmoid/com.rudraksh.cswap
 if kpackagetool6 -t Plasma/Applet -s com.rudraksh.cswap >/dev/null 2>&1; then
+    # Upgrade only while plasmashell is down. A running system tray answers
+    # kpackagetool's packageUpdated D-Bus signal by deleting the applet
+    # (SystemTray::stopApplet) together with its settings, then adds a new
+    # one with a fresh id and defaults. plasmashell runs as a kstart unit,
+    # so `systemctl --user restart plasma-plasmashell` doesn't reach it.
+    running=0
+    if pgrep -x plasmashell >/dev/null; then
+        running=1
+        kquitapp6 plasmashell >/dev/null 2>&1 || true
+        for _ in $(seq 1 50); do pgrep -x plasmashell >/dev/null || break; sleep 0.2; done
+    fi
     kpackagetool6 -t Plasma/Applet -u "$pkg"
+    if ((running)); then kstart plasmashell >/dev/null 2>&1; fi
+    echo "Plasmoid upgraded; its settings are kept."
 else
     kpackagetool6 -t Plasma/Applet -i "$pkg"
+    echo "Plasmoid installed: right-click the panel → Add Widgets… → \"Claude Accounts\""
 fi
-echo "Plasmoid installed: right-click the panel → Add Widgets… → \"Claude Accounts\""

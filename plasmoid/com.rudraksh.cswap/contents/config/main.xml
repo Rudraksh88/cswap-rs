@@ -19,6 +19,9 @@
         <entry name="panelIconStyle" type="Int"><default>0</default></entry>
         <!-- Animate the amoeba (breathing while fetching, spinning while switching, a pulse on hover and open) -->
         <entry name="animateLogo" type="Bool"><default>true</default></entry>
+        <!-- Usage bars: an accent-coloured fill, or a vibrant one when off -->
+        <entry name="barAccent" type="Bool"><default>true</default></entry>
+        <entry name="barColor" type="Color"><default>#0169da</default></entry>
         <!-- Account emails left out of the popup (the account in use always shows) -->
         <entry name="hiddenAccounts" type="StringList"><default></default></entry>
         <!-- Show each account's email under its name in the popup -->

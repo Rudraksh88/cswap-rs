@@ -48,6 +48,11 @@ MouseArea {
     GridLayout {
         id: layout
         anchors.centerIn: parent
+        // Centre exactly. The icon box is a px larger than the tray cell, and
+        // the default pixel snap rounds the -0.5 offset to -1 at each centring
+        // level (here and the amoeba below): the icon sat ~1 px above the
+        // other tray icons.
+        anchors.alignWhenCentered: false
         columns: root.squareIcon ? 1 : 2
         rowSpacing: 0
         columnSpacing: Kirigami.Units.smallSpacing
@@ -76,6 +81,7 @@ MouseArea {
                 // the amoeba fills 76% of this box; aim 1.5 px under the old glyph
                 readonly property real visual: compact.showRing ? parent.width * 0.5 : parent.width * 0.84 - 1.5
                 anchors.centerIn: parent
+                anchors.alignWhenCentered: false
                 width: Math.round(visual / 0.76)
                 height: width
                 color: compact.glyph

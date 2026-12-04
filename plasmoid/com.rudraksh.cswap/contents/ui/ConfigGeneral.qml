@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import org.kde.plasma.plasma5support as P5Support
+import org.kde.kquickcontrols as KQC
 import "logic.js" as L
 
 KCM.SimpleKCM {
@@ -15,6 +16,8 @@ KCM.SimpleKCM {
     property alias cfg_panelWindow: panelWindow.currentIndex
     property alias cfg_panelIconStyle: iconStyle.currentIndex
     property alias cfg_animateLogo: animateLogo.checked
+    property alias cfg_barAccent: barAccent.checked
+    property alias cfg_barColor: barColor.color
     property var cfg_hiddenAccounts: []
     property var cfg_hiddenAccountsDefault: []
     property alias cfg_showEmails: showEmails.checked
@@ -93,6 +96,24 @@ KCM.SimpleKCM {
             id: showEmails
             Kirigami.FormData.label: i18n("Popup:")
             text: i18n("Show account emails")
+        }
+        RowLayout {
+            spacing: Kirigami.Units.smallSpacing
+            QQC2.CheckBox {
+                id: barAccent
+                text: i18n("Colour the usage bars")
+            }
+            KQC.ColorButton {
+                id: barColor
+                enabled: barAccent.checked
+                showAlphaChannel: false
+                dialogTitle: i18n("Usage bar colour")
+            }
+        }
+        QQC2.Label {
+            text: i18n("Off: the bars fill vibrant, like the account names.")
+            opacity: 0.7
+            font: Kirigami.Theme.smallFont
         }
 
         ColumnLayout {

@@ -4,6 +4,7 @@
 //     [--hide=EMAIL,EMAIL] (hidden accounts) [--no-email] [--label=EMAIL=LABEL ...]
 //     [--shoot=MS] (when to capture; --notice lands at 1900 ms)
 //     [--notice-clear=MS] (clear the notice again) [--fetch-at=MS] (start a refresh)
+//     [--no-anim] [--no-accent] [--bar-color=#RRGGBB]
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
@@ -39,6 +40,8 @@ Window {
         readonly property var shownAccounts: accounts.filter(a => a.active || hiddenEmails.indexOf(a.email) < 0)
         readonly property bool showEmails: !win.flag("no-email")
         readonly property bool animateLogo: !win.flag("no-anim")
+        readonly property bool barAccent: !win.flag("no-accent")
+        readonly property color barColor: win.arg("bar-color", "#0169da")
         // --label=EMAIL=LABEL (repeatable)
         readonly property var accountLabels: {
             const m = {}

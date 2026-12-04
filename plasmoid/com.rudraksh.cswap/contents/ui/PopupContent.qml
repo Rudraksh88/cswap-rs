@@ -3,11 +3,13 @@ import QtQuick.Layouts
 import QtQuick.Window
 import "logic.js" as L
 
-// The menu. The header keeps the layout of docs/ref/target-zoundry-menu.png
-// (bold title and grey subtitle 16.5 px in); the items below it take the
-// metrics of the user's Kvantum menu (~/.config/Kvantum/Rancho, the liquid
-// glass one): 11 pt text, 25.5 px items, 14 px separators, and a highlight
-// 8.2 px inside the surface whose squircle corners are concentric with it.
+// The menu. The header keeps the proportions of docs/ref/target-zoundry-menu.png
+// (bold title and grey subtitle), scaled up to the menu's text size; the
+// items below it take the metrics of the user's Kvantum menu
+// (~/.config/Kvantum/Rancho, the liquid glass one): 11 pt text, 25.5 px
+// items, 14 px separators, and a highlight 8.2 px inside the surface whose
+// squircle corners are concentric with it. All text is MenuLabel (the
+// Kvantum menu's font, weight and vibrancy).
 // Everything is placed in panel coordinates: `body` sits at the window's
 // origin, so the surface's padding (the glass's, or the theme frame's) only
 // decides how far the item reaches, not where things land.
@@ -95,26 +97,26 @@ Item {
         width: menu.panelW
 
         // ---- header: title, subtitle, amoeba (click to refresh) ------------------
+        // The round-3 header (13 px title, 11 px subtitle, 50 px tall) scaled
+        // by hs so the title meets the menu's 11 pt; the amoeba keeps its size.
         Item {
+            readonly property real hs: 14.6667 / 13
             width: menu.panelW
-            height: 50
-            MacLabel {
-                x: 16.5
-                y: 25 - baselineOffset
-                variant: "main"
+            height: 50 * hs
+            MenuLabel {
+                x: 16.5 * parent.hs
+                y: 25 * parent.hs - baselineOffset
                 text: "Claude"
-                font.pixelSize: 13
-                __fontWeight: 700
-                font.letterSpacing: 0
+                font.pointSize: 11
+                weight: 700
             }
-            MacLabel {
-                x: 16.5
-                y: 39 - baselineOffset
+            MenuLabel {
+                x: 16.5 * parent.hs
+                y: 39 * parent.hs - baselineOffset
                 width: Math.min(implicitWidth, refreshHit.x - 8 - x)
-                variant: "sub"
+                hint: true
                 text: menu.subtitle
-                font.pixelSize: 11
-                __fontWeight: 400
+                font.pointSize: 8.25 * parent.hs   // 11 px
                 elide: Text.ElideRight
             }
             // the amoeba refreshes on click: it grows a little under the
@@ -123,7 +125,7 @@ Item {
                 id: refreshHit
                 width: 28; height: 28
                 x: menu.panelW - 26 - width / 2
-                y: 27.5 - height / 2
+                y: 27.5 * parent.hs - height / 2
                 AnimatedLogo {
                     id: amoeba
                     anchors.centerIn: parent
@@ -172,13 +174,12 @@ Item {
             visible: menu.accounts.length === 0 && !!root.payload
             width: menu.panelW
             height: menu.itemH
-            MacLabel {
+            MenuLabel {
                 x: menu.textX
                 y: menu.itemH / 2 + 5.3 - baselineOffset
-                variant: "sub"
+                hint: true
                 text: "No accounts yet"
                 font.pointSize: 11
-                __fontWeight: 450
             }
         }
 
@@ -220,13 +221,11 @@ Item {
         height: 26
         radius: 13
         color: "#3A7BF6"
-        MacLabel {
+        MenuLabel {
             id: noticeLabel
             anchors.centerIn: parent
             width: Math.min(implicitWidth, menu.panelW - 56)
-            variant: "main"
             font.pointSize: 10
-            __fontWeight: 600
             elide: Text.ElideRight
             text: root.notice
         }

@@ -28,7 +28,7 @@ Item {
         text: tile.acct ? L.initial(tile.acct) : ""
         color: "white"
         opacity: tile.dead ? 0.7 : 0.95
-        font.family: "Inter Variable"
+        font.family: "GitLab Sans"
         font.pixelSize: 11
         font.weight: 650
         font.variableAxes: ({ "wght": 650 })

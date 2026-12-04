@@ -24,27 +24,23 @@ Item {
         opacity: mouse.containsMouse && row.enabled ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 90 } }
     }
-    MacLabel {
+    MenuLabel {
         id: label
         x: menu.textX
         y: row.height / 2 + 5.3 - baselineOffset
         width: Math.min(implicitWidth, (detailText.visible ? detailText.x - 12 : menu.textR) - x)
-        variant: "main"
         text: row.text
         font.pointSize: 11
-        __fontWeight: 580
-        font.letterSpacing: 0
         elide: Text.ElideRight
     }
-    MacLabel {
+    MenuLabel {
         id: detailText
         visible: row.detail !== ""
         x: menu.textR - implicitWidth
         anchors.baseline: label.baseline
-        variant: "sub"
+        hint: true
         text: row.detail
         font.pointSize: 10
-        __fontWeight: 450
     }
     MouseArea {
         id: mouse

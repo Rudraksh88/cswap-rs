@@ -51,16 +51,13 @@ Item {
         y: 17 - height / 2
         acct: block.acct
     }
-    MacLabel {
+    MenuLabel {
         id: name
         x: tile.x + tile.width + 9
         y: 22.3 - baselineOffset
         width: Math.min(implicitWidth, right.x - 26 - x)
-        variant: "main"
         text: L.displayName(block.acct, root.accounts)
         font.pointSize: 11
-        __fontWeight: 580
-        font.letterSpacing: 0
         elide: Text.ElideRight
     }
     Rectangle {
@@ -77,15 +74,14 @@ Item {
         x: menu.textR - width
         width: busyLabel.visible ? busyLabel.implicitWidth : (relogin.visible ? relogin.implicitWidth : planRow.width)
         height: block.rowH
-        MacLabel {
+        MenuLabel {
             id: busyLabel
             visible: block.busy || block.paused
             anchors.right: parent.right
             y: 21.8 - baselineOffset
-            variant: "sub"
+            hint: true
             text: block.busy ? "Switching…" : "Paused"
             font.pointSize: 10
-            __fontWeight: 450
         }
         Text {
             id: relogin
@@ -95,23 +91,22 @@ Item {
             text: "Sign in again"
             color: "#FF7B6E"
             opacity: 0.92
-            font.family: "Inter Variable"
+            font.family: "GitLab Sans"
             font.pointSize: 10
-            font.weight: 560
-            font.variableAxes: ({ "wght": 560 })
+            font.weight: 580
+            font.variableAxes: ({ "wght": 580 })
         }
         Row {
             id: planRow
             visible: !busyLabel.visible && !relogin.visible
             anchors.right: parent.right
             spacing: 0
-            MacLabel {
+            MenuLabel {
                 visible: block.stale && text !== ""
                 y: 21.8 - baselineOffset
-                variant: "sub"
+                hint: true
                 text: L.ageText(block.acct, root.now).replace(/^updated /, "") + (plan.visible ? "  ·  " : "")
                 font.pointSize: 10
-                __fontWeight: 450
             }
             Text {
                 id: plan
@@ -120,10 +115,10 @@ Item {
                 text: block.acct.plan && block.acct.plan.label ? block.acct.plan.label : ""
                 color: "#E3B868"
                 opacity: 0.9
-                font.family: "Inter Variable"
+                font.family: "GitLab Sans"
                 font.pointSize: 10
-                font.weight: 620
-                font.variableAxes: ({ "wght": 620 })
+                font.weight: 580
+                font.variableAxes: ({ "wght": 580 })
             }
         }
     }
@@ -137,23 +132,21 @@ Item {
             y: block.rowH + index * block.lineH
             width: block.width
             height: block.lineH
-            MacLabel {
+            MenuLabel {
                 id: winLabel
                 x: name.x
                 y: 11 - baselineOffset
-                variant: "sub"
+                hint: true
                 text: modelData.label
                 font.pointSize: 10
-                __fontWeight: 450
             }
             readonly property var line: L.windowLine(modelData, root.now)
-            MacLabel {
+            MenuLabel {
                 x: menu.textR - implicitWidth
                 anchors.baseline: winLabel.baseline
-                variant: "sub"
+                hint: true
                 text: parent.line.text
                 font.pointSize: 10
-                __fontWeight: 450
             }
             UsageBar {
                 x: name.x
@@ -165,15 +158,14 @@ Item {
             }
         }
     }
-    MacLabel {
+    MenuLabel {
         visible: block.status !== ""
         x: name.x
         y: block.rowH + 11 - baselineOffset
         width: menu.textR - x
-        variant: "sub"
+        hint: true
         text: block.status
         font.pointSize: 10
-        __fontWeight: 450
         elide: Text.ElideRight
     }
 

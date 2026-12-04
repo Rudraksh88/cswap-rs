@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <!-- The cswap binary (Rust port), resolved through PATH -->
+        <entry name="cswapCommand" type="String"><default>cswap</default></entry>
+        <!-- Seconds between background checks; cswap's own poll plans decide
+             when the usage endpoint is actually asked (3-10 min) -->
+        <entry name="refreshSeconds" type="Int"><default>60</default></entry>
+        <!-- Panel: usage ring around the spark, percentage label -->
+        <entry name="showRing" type="Bool"><default>true</default></entry>
+        <entry name="showPercent" type="Bool"><default>false</default></entry>
+        <!-- Which window the panel indicator follows: 0 = binding (highest), 1 = 5-hour, 2 = weekly -->
+        <entry name="panelWindow" type="Int"><default>0</default></entry>
+        <!-- Spark colour in the panel: 0 = panel text colour, 1 = Claude coral -->
+        <entry name="panelIconStyle" type="Int"><default>0</default></entry>
+        <!-- Account emails left out of the popup (the account in use always shows) -->
+        <entry name="hiddenAccounts" type="StringList"><default></default></entry>
+    </group>
+</kcfg>

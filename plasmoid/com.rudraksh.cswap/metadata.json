@@ -1,0 +1,22 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Rudraksh Tripathi"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Claude plan usage limits for every cswap account, with one-click switching",
+        "EnabledByDefault": true,
+        "Icon": "claude-swap",
+        "Id": "com.rudraksh.cswap",
+        "License": "MIT",
+        "Name": "Claude Accounts",
+        "Version": "1.1.1",
+        "Website": "https://github.com/realiti4/claude-swap"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": true,
+    "X-Plasma-NotificationAreaCategory": "ApplicationStatus"
+}

@@ -38,6 +38,7 @@ Window {
         readonly property var hiddenEmails: win.arg("hide", "").split(",").filter(e => e !== "")
         readonly property var shownAccounts: accounts.filter(a => a.active || hiddenEmails.indexOf(a.email) < 0)
         readonly property bool showEmails: !win.flag("no-email")
+        readonly property bool animateLogo: !win.flag("no-anim")
         // --label=EMAIL=LABEL (repeatable)
         readonly property var accountLabels: {
             const m = {}

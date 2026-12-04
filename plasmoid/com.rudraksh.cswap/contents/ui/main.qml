@@ -27,6 +27,7 @@ PlasmoidItem {
     readonly property var hiddenEmails: Plasmoid.configuration.hiddenAccounts || []
     readonly property var shownAccounts: accounts.filter(a => a.active || hiddenEmails.indexOf(a.email) < 0)
     readonly property bool showEmails: Plasmoid.configuration.showEmails
+    readonly property bool animateLogo: Plasmoid.configuration.animateLogo
     // Labels from the settings ("email=label"), shown instead of the names.
     readonly property var accountLabels: {
         const m = {}

@@ -143,6 +143,7 @@ Item {
                     anchors.centerIn: parent
                     width: 30; height: 30
                     color: "#D97757"
+                    animated: root.animateLogo
                     breathing: root.fetching
                     spinning: root.busyNumber !== ""
                     scale: refreshMouse.pressed ? 0.88 : (refreshMouse.containsMouse ? 1.12 : 1)

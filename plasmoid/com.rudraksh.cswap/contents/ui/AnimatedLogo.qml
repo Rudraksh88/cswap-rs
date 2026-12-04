@@ -6,13 +6,21 @@ import QtQuick.Shapes
 // breathing, then all come back with a slight overshoot.
 //   breathing / spinning: loop cycles while true
 //   pulse(): play one cycle
+//   animated: false keeps the still amoeba (the "Animate the Claude logo"
+//             setting); turning it off mid-cycle snaps back to rest
+//   cycleMs: one subtract-turn-give-back cycle, overshoot included (the
+//            original was 420 + 1050 + 690 = 2160 ms);
+//            every phase and the spin scale with it
 // A cycle that has started always plays to its end.
 Item {
     id: logo
     property color color: "#D97757"
     property bool breathing: false
     property bool spinning: false
-    readonly property bool active: breathing || spinning
+    property bool animated: true
+    property int cycleMs: 1000
+    readonly property real speed: 2160 / Math.max(1, cycleMs)
+    readonly property bool active: animated && (breathing || spinning)
 
     // shader inputs (animated)
     property real breath: 1.0
@@ -23,9 +31,16 @@ Item {
     implicitHeight: 24
 
     function pulse() {
-        if (!cycle.running) cycle.start()
+        if (animated && !cycle.running) cycle.start()
     }
     onActiveChanged: if (active) pulse()
+    onAnimatedChanged: {
+        if (animated) return
+        cycle.stop()
+        mask = 0
+        breath = 1
+        spin = 0
+    }
 
     // ---- source texture: the exact amoeba, hub centred, 76% of the box ----
     Item {
@@ -90,19 +105,19 @@ Item {
     SequentialAnimation {
         id: cycle
         onFinished: if (logo.active) cycle.start()
-        NumberAnimation { target: logo; property: "mask"; from: 0; to: 1; duration: 420; easing.type: Easing.OutCubic }
-        PauseAnimation { duration: 1050 }
+        NumberAnimation { target: logo; property: "mask"; from: 0; to: 1; duration: 420 / logo.speed; easing.type: Easing.OutCubic }
+        PauseAnimation { duration: 1050 / logo.speed }
         ParallelAnimation {
-            NumberAnimation { target: logo; property: "mask"; to: 0; duration: 520; easing.type: Easing.InOutSine }
+            NumberAnimation { target: logo; property: "mask"; to: 0; duration: 520 / logo.speed; easing.type: Easing.InOutSine }
             SequentialAnimation {
-                PauseAnimation { duration: 260 }
-                NumberAnimation { target: logo; property: "breath"; to: 1.07; duration: 170; easing.type: Easing.OutQuad }
-                NumberAnimation { target: logo; property: "breath"; to: 1.0; duration: 260; easing.type: Easing.InOutSine }
+                PauseAnimation { duration: 260 / logo.speed }
+                NumberAnimation { target: logo; property: "breath"; to: 1.07; duration: 170 / logo.speed; easing.type: Easing.OutQuad }
+                NumberAnimation { target: logo; property: "breath"; to: 1.0; duration: 260 / logo.speed; easing.type: Easing.InOutSine }
             }
         }
     }
     NumberAnimation on spin {
         running: cycle.running
-        from: 0; to: 1; duration: 1500; loops: Animation.Infinite
+        from: 0; to: 1; duration: 1500 / logo.speed; loops: Animation.Infinite
     }
 }

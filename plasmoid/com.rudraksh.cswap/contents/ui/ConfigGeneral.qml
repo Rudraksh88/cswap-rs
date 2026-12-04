@@ -14,6 +14,7 @@ KCM.SimpleKCM {
     property alias cfg_showPercent: showPercent.checked
     property alias cfg_panelWindow: panelWindow.currentIndex
     property alias cfg_panelIconStyle: iconStyle.currentIndex
+    property alias cfg_animateLogo: animateLogo.checked
     property var cfg_hiddenAccounts: []
     property var cfg_hiddenAccountsDefault: []
     property alias cfg_showEmails: showEmails.checked
@@ -77,6 +78,7 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Panel icon:")
             model: [i18n("Panel text colour"), i18n("Claude coral")]
         }
+        QQC2.CheckBox { id: animateLogo; text: i18n("Animate the Claude logo") }
         QQC2.CheckBox { id: showRing; text: i18n("Usage ring around the icon") }
         QQC2.CheckBox { id: showPercent; text: i18n("Show usage percentage") }
         QQC2.ComboBox {

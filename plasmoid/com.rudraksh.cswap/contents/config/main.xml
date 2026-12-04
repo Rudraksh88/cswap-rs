@@ -17,6 +17,8 @@
         <entry name="panelWindow" type="Int"><default>0</default></entry>
         <!-- Spark colour in the panel: 0 = panel text colour, 1 = Claude coral -->
         <entry name="panelIconStyle" type="Int"><default>0</default></entry>
+        <!-- Animate the amoeba (breathing while fetching, spinning while switching, a pulse on hover and open) -->
+        <entry name="animateLogo" type="Bool"><default>true</default></entry>
         <!-- Account emails left out of the popup (the account in use always shows) -->
         <entry name="hiddenAccounts" type="StringList"><default></default></entry>
         <!-- Show each account's email under its name in the popup -->

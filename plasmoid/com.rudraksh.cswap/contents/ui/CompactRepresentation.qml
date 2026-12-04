@@ -79,6 +79,7 @@ MouseArea {
                 width: Math.round(visual / 0.76)
                 height: width
                 color: compact.glyph
+                animated: root.animateLogo
                 breathing: root.fetching
                 spinning: root.busyNumber !== ""
                 opacity: root.errorText !== "" && !root.payload ? 0.45 : 1

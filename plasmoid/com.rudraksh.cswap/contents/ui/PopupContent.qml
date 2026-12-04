@@ -106,10 +106,15 @@ Item {
         Item {
             id: header
             readonly property real hs: 14.6667 / 13
-            readonly property real titleBase: 25 * hs
+            // The same space above and below the text: from the glass's top
+            // edge (y = bodyInset) to the title's cap top (10.7 px over its
+            // baseline), and from the subtitle's baseline to the rule. It was
+            // 16.5 over and 12.4 under; the header keeps its 58.6 px.
+            readonly property real edge: 14.45
+            readonly property real titleBase: menu.bodyInset + edge + 10.7
             readonly property real subBase: titleBase + 18
             width: menu.panelW
-            height: subBase + 12.4
+            height: subBase + edge
             MenuLabel {
                 x: 16.5 * parent.hs
                 y: header.titleBase - baselineOffset

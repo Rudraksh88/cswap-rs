@@ -30,6 +30,11 @@ Item {
         width: Math.min(implicitWidth, (detailText.visible ? detailText.x - 12 : menu.textR) - x)
         text: row.text
         menuFont: true      // the Kvantum menu font, as in every other menu
+        // a disabled entry is a hint in Kvantum (menu_vibrancy draws "the
+        // entries that are disabled"), with the row's 0.6 on top: dimmer
+        // than the grey details
+        hint: !row.enabled
+        instance: "SemiBold"
         pt: 11
         elide: Text.ElideRight
     }

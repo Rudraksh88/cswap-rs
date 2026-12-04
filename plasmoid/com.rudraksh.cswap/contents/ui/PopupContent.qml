@@ -199,11 +199,17 @@ Item {
         // ---- footer -------------------------------------------------------------------------
         Item { width: 1; height: 1 }
         Separator {}
+        // Always there with two or more accounts, greyed out (Kvantum's
+        // disabled opacity) while no shown account has more room. Appearing
+        // and disappearing on a switch resized the popup, and every resize
+        // re-places it (PopupPlasmaWindow: Resize -> updatePosition) under the
+        // compositor's popup effects, so it twitched sideways.
         MenuRow {
-            visible: menu.best !== null
-            text: menu.best ? "Switch to " + root.labelFor(menu.best.acct) : ""
+            visible: menu.accounts.length > 1
+            enabled: menu.best !== null
+            text: menu.best ? "Switch to " + root.labelFor(menu.best.acct) : "Switch to Best Account"
             detail: menu.best ? Math.round(menu.best.pct) + "% used" : ""
-            onClicked: root.switchTo(menu.best.acct)
+            onClicked: if (menu.best) root.switchTo(menu.best.acct)
         }
         MenuRow {
             text: "Add Account…"

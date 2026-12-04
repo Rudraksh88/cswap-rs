@@ -16,7 +16,7 @@ import "logic.js" as L
 Item {
     id: menu
 
-    readonly property real panelW: 328
+    readonly property real panelW: 365
 
     // The surface: plasmaglassrc [General] Inset=1, Radius=18.
     readonly property real bodyInset: 1
@@ -99,9 +99,9 @@ Item {
         // ---- header: title, subtitle, amoeba (click to refresh) ------------------
         // The round-3 header scaled by hs so the title meets the menu's 11 pt,
         // balanced like MusiK's full player (title over artist): a bold title
-        // (GitLab Sans' Bold instance, wght 660), a regular subtitle at ~0.93
-        // of its size, baselines ~1.2 title heights apart. The amoeba keeps
-        // its size.
+        // (GitLab Sans' Bold instance, wght 660) over a subtitle at ~0.93 of
+        // its size, baselines ~1.2 title heights apart. Everything else in the
+        // menu is SemiBold, so the popup uses two weights.
         Item {
             id: header
             readonly property real hs: 14.6667 / 13
@@ -113,31 +113,34 @@ Item {
                 x: 16.5 * parent.hs
                 y: header.titleBase - baselineOffset
                 text: "Claude"
-                font.pointSize: 11
+                menuFont: true          // GitLab Sans, like the menu items below
+                vibrant: true           // MacWhiteLabel "main", like the names
+                pt: 11
                 instance: "Bold"        // wght 660
             }
-            MenuLabel {
+            // the status line; notices ("Now using …") replace it for a few
+            // seconds, each change swapped in with blur-out-up
+            SwapText {
                 x: 16.5 * parent.hs
                 y: header.subBase - baselineOffset
-                width: Math.min(implicitWidth, refreshHit.x - 8 - x)
-                hint: true
-                text: menu.subtitle
-                font.pointSize: 10.2
-                instance: "Regular"
-                elide: Text.ElideRight
+                maxWidth: refreshHit.x - 8 - x
+                text: root.notice !== "" ? root.notice : menu.subtitle
+                pt: 10.2
             }
             // the amoeba refreshes on click: it grows a little under the
             // pointer and sinks while pressed
             Item {
                 id: refreshHit
-                width: 28; height: 28
-                x: menu.panelW - 26 - width / 2
+                width: 30; height: 30
+                // the amoeba's ink (76% of its box) ends on the text column's
+                // right edge, like the plan pills and percentages below
+                x: menu.textR - amoeba.width * 0.38 - width / 2
                 // centred on the text: title cap top to subtitle baseline
                 y: (header.titleBase - 10.7 + header.subBase) / 2 - height / 2
                 AnimatedLogo {
                     id: amoeba
                     anchors.centerIn: parent
-                    width: 24; height: 24
+                    width: 30; height: 30
                     color: "#D97757"
                     breathing: root.fetching
                     spinning: root.busyNumber !== ""
@@ -187,7 +190,7 @@ Item {
                 y: menu.itemH / 2 + 5.3 - baselineOffset
                 hint: true
                 text: "No accounts yet"
-                font.pointSize: 11
+                pt: 11
             }
         }
 
@@ -196,7 +199,7 @@ Item {
         Separator {}
         MenuRow {
             visible: menu.best !== null
-            text: menu.best ? "Switch to " + L.displayName(menu.best.acct, root.accounts) : ""
+            text: menu.best ? "Switch to " + root.labelFor(menu.best.acct) : ""
             detail: menu.best ? Math.round(menu.best.pct) + "% used" : ""
             onClicked: root.switchTo(menu.best.acct)
         }
@@ -216,26 +219,5 @@ Item {
         // menu_top_inset 8 (it applies to both ends) + the surface's inset,
         // less the highlight's vertical margin
         Item { width: 1; height: menu.bodyInset + 8 - menu.vmargin }
-    }
-
-    // transient notice, over the footer
-    Rectangle {
-        x: (menu.panelW - width) / 2 - menu.padL
-        y: body.height - menu.padT - height - 10
-        visible: opacity > 0
-        opacity: root.notice !== "" ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 180 } }
-        width: Math.min(menu.panelW - 32, noticeLabel.implicitWidth + 24)
-        height: 26
-        radius: 13
-        color: "#3A7BF6"
-        MenuLabel {
-            id: noticeLabel
-            anchors.centerIn: parent
-            width: Math.min(implicitWidth, menu.panelW - 56)
-            font.pointSize: 10
-            elide: Text.ElideRight
-            text: root.notice
-        }
     }
 }

@@ -1,11 +1,14 @@
 // Design harness: renders the widget's popup over a blurred wallpaper the
 // way Plasma's glass dialog does, then saves a PNG and quits.
 //   QML_XHR_ALLOW_FILE_READ=1 qml Harness.qml -- --payload=P --wall=W --out=O [--busy=N] [--notice=T] [--light]
-//     [--hide=EMAIL,EMAIL] (hidden accounts)
+//     [--hide=EMAIL,EMAIL] (hidden accounts) [--no-email] [--label=EMAIL=LABEL ...]
+//     [--shoot=MS] (when to capture; --notice lands at 1900 ms)
+//     [--notice-clear=MS] (clear the notice again)
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
 import "../com.rudraksh.cswap/contents/ui"
+import "../com.rudraksh.cswap/contents/ui/logic.js" as L
 
 Window {
     id: win
@@ -34,6 +37,18 @@ Window {
         readonly property var instances: payload && payload.runningInstances ? payload.runningInstances : []
         readonly property var hiddenEmails: win.arg("hide", "").split(",").filter(e => e !== "")
         readonly property var shownAccounts: accounts.filter(a => a.active || hiddenEmails.indexOf(a.email) < 0)
+        readonly property bool showEmails: !win.flag("no-email")
+        // --label=EMAIL=LABEL (repeatable)
+        readonly property var accountLabels: {
+            const m = {}
+            for (const a of Qt.application.arguments) {
+                if (!a.startsWith("--label=")) continue
+                const e = a.slice(8), i = e.indexOf("=")
+                if (i > 0) m[e.slice(0, i)] = e.slice(i + 1)
+            }
+            return m
+        }
+        function labelFor(a) { return a ? (accountLabels[a.email] || L.displayName(a, accounts)) : "" }
         property string errorText: win.arg("error", "")
         property bool fetching: win.flag("fetching")
         property string busyNumber: win.arg("busy", "")
@@ -110,7 +125,7 @@ Window {
 
     Timer {
         id: shoot
-        interval: 2600
+        interval: Number(win.arg("shoot", "2600"))
         onTriggered: win.contentItem.grabToImage(r => {
             r.saveToFile(win.arg("out", "/tmp/harness.png"))
             Qt.quit()
@@ -120,6 +135,12 @@ Window {
         interval: 1900
         running: win.arg("notice", "") !== ""
         onTriggered: root.notice = win.arg("notice", "")
+    }
+    // --notice-clear=MS: clear the notice again (a quick swap and back)
+    Timer {
+        interval: Number(win.arg("notice-clear", "0"))
+        running: interval > 0
+        onTriggered: root.notice = ""
     }
 
     Component.onCompleted: {

@@ -26,6 +26,19 @@ PlasmoidItem {
     // Accounts the settings hide stay out of the popup, except the one in use.
     readonly property var hiddenEmails: Plasmoid.configuration.hiddenAccounts || []
     readonly property var shownAccounts: accounts.filter(a => a.active || hiddenEmails.indexOf(a.email) < 0)
+    readonly property bool showEmails: Plasmoid.configuration.showEmails
+    // Labels from the settings ("email=label"), shown instead of the names.
+    readonly property var accountLabels: {
+        const m = {}
+        for (const e of (Plasmoid.configuration.accountLabels || [])) {
+            const i = e.indexOf("=")
+            if (i > 0 && e.slice(i + 1).trim() !== "") m[e.slice(0, i)] = e.slice(i + 1).trim()
+        }
+        return m
+    }
+    function labelFor(a) {
+        return a ? (accountLabels[a.email] || L.displayName(a, accounts)) : ""
+    }
     property string errorText: ""
     property bool fetching: false
     property string busyNumber: ""
@@ -109,7 +122,7 @@ PlasmoidItem {
             try {
                 const r = JSON.parse(out)
                 if (r.error) flash(r.error.message)
-                else if (r.switched) flash("Now using " + L.displayName(acct, accounts))
+                else if (r.switched) flash("Now using " + labelFor(acct))
                 else flash(r.message || "")
             } catch (e) { flash((err || out).trim()) }
             refresh(false)
@@ -230,7 +243,7 @@ PlasmoidItem {
     compactRepresentation: CompactRepresentation {}
     fullRepresentation: PopupContent {}
 
-    toolTipMainText: activeAccount ? "Claude · " + L.displayName(activeAccount, accounts) : "Claude"
+    toolTipMainText: activeAccount ? "Claude · " + labelFor(activeAccount) : "Claude"
     toolTipSubText: {
         const u = L.usageOf(activeAccount)
         if (!u) return errorText || L.statusText(activeAccount)

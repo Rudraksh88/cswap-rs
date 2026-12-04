@@ -6,6 +6,8 @@ import "logic.js" as L
 Item {
     id: tile
     property var acct: null
+    // the first letter of the account's label; the email's otherwise
+    property string letter: acct ? L.initial(acct) : ""
     readonly property bool dead: !!acct && acct.usageStatus === "relogin_required"
 
     readonly property var hues: ["#4F7DD6", "#8A6AD8", "#2E9C94", "#C9823A", "#C95F8A", "#5E9A4E", "#7A8796"]
@@ -26,11 +28,11 @@ Item {
     Text {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: 0.25
-        text: tile.acct ? L.initial(tile.acct) : ""
+        text: tile.letter
         color: "white"
         opacity: tile.dead ? 0.7 : 0.95
-        font.family: "GitLab Sans"
+        font.family: "Inter"
         font.pixelSize: Math.round(tile.size * 0.52)
-        font.styleName: "Bold"
+        font.styleName: "SemiBold"
     }
 }

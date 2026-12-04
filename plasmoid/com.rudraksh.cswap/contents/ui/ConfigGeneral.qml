@@ -16,6 +16,9 @@ KCM.SimpleKCM {
     property alias cfg_panelIconStyle: iconStyle.currentIndex
     property var cfg_hiddenAccounts: []
     property var cfg_hiddenAccountsDefault: []
+    property alias cfg_showEmails: showEmails.checked
+    property var cfg_accountLabels: []
+    property var cfg_accountLabelsDefault: []
 
     // The accounts cswap knows, read once when the page opens.
     property var accounts: []
@@ -25,6 +28,17 @@ KCM.SimpleKCM {
         const list = (cfg_hiddenAccounts || []).filter(e => e !== email)
         if (!shown) list.push(email)
         cfg_hiddenAccounts = list
+    }
+    // accountLabels holds "email=label"; an empty label removes the entry
+    function labelOf(email) {
+        for (const e of (cfg_accountLabels || []))
+            if (e.startsWith(email + "=")) return e.slice(email.length + 1)
+        return ""
+    }
+    function setLabel(email, label) {
+        const list = (cfg_accountLabels || []).filter(e => !e.startsWith(email + "="))
+        if (label.trim() !== "") list.push(email + "=" + label)
+        cfg_accountLabels = list
     }
 
     P5Support.DataSource {
@@ -73,20 +87,44 @@ KCM.SimpleKCM {
 
         Item { Kirigami.FormData.isSection: true }
 
+        QQC2.CheckBox {
+            id: showEmails
+            Kirigami.FormData.label: i18n("Popup:")
+            text: i18n("Show account emails")
+        }
+
         ColumnLayout {
-            Kirigami.FormData.label: i18n("Show in popup:")
+            Kirigami.FormData.label: i18n("Accounts:")
             Kirigami.FormData.labelAlignment: Qt.AlignTop
             spacing: Kirigami.Units.smallSpacing
 
+            // per account: shown in the popup, and the label it goes by there
+            // (empty = its name; for screen sharing)
             Repeater {
                 model: page.accounts
-                QQC2.CheckBox {
+                RowLayout {
                     required property var modelData
                     readonly property string email: modelData.email
-                    text: L.displayName(modelData, page.accounts) + "  (" + email + ")"
-                        + (modelData.active ? i18n(", in use") : "")
-                    checked: (page.cfg_hiddenAccounts || []).indexOf(email) < 0
-                    onToggled: page.setShown(email, checked)
+                    spacing: Kirigami.Units.smallSpacing
+                    QQC2.CheckBox {
+                        checked: (page.cfg_hiddenAccounts || []).indexOf(parent.email) < 0
+                        onToggled: page.setShown(parent.email, checked)
+                        QQC2.ToolTip.text: i18n("Show in the popup")
+                        QQC2.ToolTip.visible: hovered
+                    }
+                    QQC2.TextField {
+                        Layout.preferredWidth: Kirigami.Units.gridUnit * 9
+                        placeholderText: L.displayName(parent.modelData, page.accounts)
+                        // set once: a binding would rewrite the field while typing
+                        Component.onCompleted: text = page.labelOf(parent.email)
+                        onTextEdited: page.setLabel(parent.email, text)
+                    }
+                    QQC2.Label {
+                        text: parent.email + (parent.modelData.active ? i18n("  (in use)") : "")
+                        opacity: 0.7
+                        elide: Text.ElideMiddle
+                        Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+                    }
                 }
             }
             QQC2.Label {
@@ -98,7 +136,7 @@ KCM.SimpleKCM {
                 visible: page.accounts.length > 0
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 22
                 wrapMode: Text.WordWrap
-                text: i18n("Hidden accounts stay signed in and switchable from cswap. The account in use always shows, and Switch to… only picks shown accounts.")
+                text: i18n("Unticked accounts are left out of the popup; they stay signed in and switchable from cswap. The account in use always shows, and Switch to… only picks shown accounts. A label replaces the account's name in the popup, its tooltip and notices.")
                 opacity: 0.7
                 font: Kirigami.Theme.smallFont
             }

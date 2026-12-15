@@ -407,7 +407,7 @@ fn main() {
             if let Some(py) = python_cswap() {
                 let status = Command::new(py).args(&argv).env("CSWAP_RS_DELEGATED", "1").status();
                 restore_symlink_after_upgrade();
-                println!("{}", dim("The Rust cswap updates with: cd ~/dev/cswap-rs && ./install.sh"));
+                println!("{}", dim("The Rust cswap updates separately: run ./install.sh in your cswap-rs checkout"));
                 exit(status.map(|s| s.code().unwrap_or(1)).unwrap_or(1));
             }
         }

@@ -14,7 +14,8 @@
         "License": "MIT",
         "Name": "Claude Accounts",
         "Version": "1.1.1",
-        "Website": "https://github.com/realiti4/claude-swap"
+        "Website": "https://github.com/Rudraksh88/cswap-rs",
+        "BugReportUrl": "https://github.com/Rudraksh88/cswap-rs/issues"
     },
     "X-Plasma-API-Minimum-Version": "6.0",
     "X-Plasma-NotificationArea": true,

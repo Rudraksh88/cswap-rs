@@ -163,8 +163,8 @@ Item {
             text: L.ageText(block.acct, root.now).replace(/^updated /, "")
             pt: 10
         }
-        // the account in use: a large check (the glyph of SF Symbols'
-        // checkmark) drawn like the name, with MacWhiteLabel's "main"
+        // the account in use: a large stroked check (icons/check.svg)
+        // drawn like the name, with MacWhiteLabel's "main"
         // vibrancy; its ink's top (the long stroke's round cap, 3.26 px into
         // the 18 px box) is level with the tile's top
         Item {

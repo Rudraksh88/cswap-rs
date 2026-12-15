@@ -4,6 +4,11 @@ version = "0.1.0"
 edition = "2021"
 description = "Fast Rust port of claude-swap: multi-account switcher for Claude Code"
 license = "MIT"
+authors = ["Rudraksh Tripathi"]
+repository = "https://github.com/Rudraksh88/cswap-rs"
+readme = "README.md"
+keywords = ["claude", "claude-code", "kde", "plasma", "accounts"]
+categories = ["command-line-utilities"]
 
 [[bin]]
 name = "cswap"

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/amoeba-dark.gif">
-    <img src="docs/media/amoeba-light.gif" width="180" alt="The Claude spark breathing: its shards shrink one after another, regrow, and spring back with a slight overshoot">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/spark-dark.gif">
+    <img src="docs/media/spark-light.gif" width="180" alt="The Claude spark breathing: its shards shrink one after another, regrow, and spring back with a slight overshoot">
   </picture>
 </p>
 
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/hero.jpg" alt="The Claude Accounts popup open under its panel icon: two accounts with 5-hour and weekly bars, updated just now">
+  <img src="docs/media/popup.jpg" alt="The Claude Accounts popup open under its panel icon: two accounts with 5-hour and weekly bars, updated just now">
 </p>
 
 cswap-rs ports the core of [claude-swap](https://github.com/realiti4/claude-swap),

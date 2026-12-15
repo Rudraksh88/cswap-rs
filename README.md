@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/hero.jpg" alt="The Claude Accounts popup open under its panel icon, refreshing: two accounts with 5-hour and weekly bars, the spark breathing in the header">
+  <img src="docs/media/hero.jpg" alt="The Claude Accounts popup open under its panel icon: two accounts with 5-hour and weekly bars, updated just now">
 </p>
 
 cswap-rs ports the core of [claude-swap](https://github.com/realiti4/claude-swap),
@@ -102,7 +102,7 @@ A cycle that has started always plays to its end. "Animate the Claude logo"
 in Settings keeps it still.
 
 <p align="center">
-  <img src="docs/media/switch-during.jpg" width="49%" alt="During a switch: the target row reads Switching…, and the spark in the header is mid-breath">
+  <img src="docs/media/switch-before.jpg" width="49%" alt="Before: Love from Codex is the account in use">
   <img src="docs/media/switch-after.jpg" width="49%" alt="After: the header reads Now using Thanks Stranger, and the check mark has moved to it">
 </p>
 
@@ -140,7 +140,7 @@ All in `plasmoid/harness/`, run with `/usr/lib/qt6/bin/qml` under `xvfb-run`
   cd plasmoid
   env -u WAYLAND_DISPLAY QT_QPA_PLATFORM=xcb QT_SCALE_FACTOR=2 \
     xvfb-run -a -s "-screen 0 3000x2000x24" /usr/lib/qt6/bin/qml harness/HeroHarness.qml -- \
-    --dir=FRAMES --bg=#0d1117
+    --dir=FRAMES --bg=#0d1117 --cycle=1800 --on=400 --off=450 --ms=3400
   ```
 
 ## Testing

@@ -27,6 +27,12 @@ Item {
     property real mask: 0.0
     property real spin: 0.0
 
+    // a round hole through the logo (a status badge sits in it), in this
+    // item's pixels; cutR 0 = none
+    property real cutX: 0
+    property real cutY: 0
+    property real cutR: 0
+
     implicitWidth: 24
     implicitHeight: 24
 
@@ -98,6 +104,9 @@ Item {
         property vector4d l9: Qt.vector4d(0.6091, 0.5939, 0.7812, 0.7592)
         property vector4d l10: Qt.vector4d(0.5692, 0.6269, 0.6953, 0.8124)
         property vector4d l11: Qt.vector4d(0.5087, 0.6125, 0.4711, 0.877)
+        property vector4d cut: logo.cutR > 0
+            ? Qt.vector4d(logo.cutX / logo.width, logo.cutY / logo.height, logo.cutR / logo.width, 0.9 / logo.width)
+            : Qt.vector4d(0, 0, 0, 0)
         fragmentShader: Qt.resolvedUrl("shaders/amoeba.frag.qsb")
     }
 

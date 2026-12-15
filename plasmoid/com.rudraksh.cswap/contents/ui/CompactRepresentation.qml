@@ -88,15 +88,24 @@ MouseArea {
                 animated: root.animateLogo
                 breathing: root.fetching
                 spinning: root.busyNumber !== ""
+                cutR: badge.visible ? badge.width / 2 + badge.gap : 0
+                cutX: badge.x + badge.width / 2 - x
+                cutY: badge.y + badge.height / 2 - y
                 opacity: root.errorText !== "" && !root.payload ? 0.45 : 1
             }
+            // The sign-in badge, in a hole cut through the amoeba 1 px wider
+            // than the dot; 1 px in from the corner, since the icon box is a
+            // px wider than the tray cell (half a px each side) and a dot on
+            // its edge got clipped
             Rectangle {
-                visible: root.activeAccount && root.activeAccount.usageStatus === "relogin_required"
-                width: parent.width * 0.26; height: width; radius: width / 2
+                id: badge
+                readonly property real gap: 1
+                readonly property real inset: 1
+                visible: !!root.activeAccount && root.activeAccount.usageStatus === "relogin_required"
+                width: Math.round(parent.width * 0.26); height: width; radius: width / 2
                 anchors.right: parent.right; anchors.bottom: parent.bottom
-                color: theme.red
-                border.width: 1
-                border.color: Kirigami.Theme.backgroundColor
+                anchors.rightMargin: inset; anchors.bottomMargin: inset
+                color: "#EF5350"
             }
         }
 

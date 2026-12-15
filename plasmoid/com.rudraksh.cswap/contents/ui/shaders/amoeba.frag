@@ -26,6 +26,9 @@ layout(std140, binding = 0) uniform buf {
     // each shard's axis in uv: base (midpoint of its two notches), tip
     vec4 l0; vec4 l1; vec4 l2; vec4 l3; vec4 l4; vec4 l5;
     vec4 l6; vec4 l7; vec4 l8; vec4 l9; vec4 l10; vec4 l11;
+    // a round hole through the logo for a status badge: uv centre xy,
+    // radius z, edge softness w (z = 0: none)
+    vec4 cut;
 };
 layout(binding = 1) uniform sampler2D source;
 
@@ -105,5 +108,7 @@ void main() {
         float m = 0.5 * (1.0 - clamp((dc - db) / (aa * 2.0), 0.0, 1.0));
         alpha *= mix(shardKeep(b, qt_TexCoord0), shardKeep(c, qt_TexCoord0), m);
     }
+    if (cut.z > 0.0)
+        alpha *= smoothstep(cut.z, cut.z + cut.w, distance(qt_TexCoord0, cut.xy));
     fragColor = vec4(tint.rgb * tint.a, tint.a) * alpha * qt_Opacity;
 }

@@ -247,13 +247,23 @@ PlasmoidItem {
     fullRepresentation: PopupContent {}
 
     toolTipMainText: activeAccount ? "Claude · " + labelFor(activeAccount) : "Claude"
+    // A problem comes first, on its own line (an expired login most of
+    // all); then the limits, with the reading's age when it isn't fresh.
     toolTipSubText: {
-        const u = L.usageOf(activeAccount)
-        if (!u) return errorText || L.statusText(activeAccount)
-        const parts = []
-        if (u.fiveHour) parts.push("5-hour " + Math.round(L.pct(u.fiveHour)) + "%")
-        if (u.sevenDay) parts.push("weekly " + Math.round(L.pct(u.sevenDay)) + "%")
-        return parts.join("  ·  ")
+        const a = activeAccount
+        const lines = []
+        if (a && a.usageStatus === "relogin_required") lines.push("Sign in again: this login has expired")
+        else if (errorText) lines.push(errorText)
+        else if (a && a.usageStatus !== "ok" && L.statusText(a)) lines.push(L.statusText(a))
+        const u = L.usageOf(a)
+        if (u) {
+            const parts = []
+            if (u.fiveHour) parts.push("5-hour " + Math.round(L.pct(u.fiveHour)) + "%")
+            if (u.sevenDay) parts.push("weekly " + Math.round(L.pct(u.sevenDay)) + "%")
+            if (L.isStale(a)) parts.push(L.ageText(a, now).replace(/^updated/, "read"))
+            lines.push(parts.join("  ·  "))
+        }
+        return lines.filter(l => l).join("\n")
     }
 
     Plasmoid.contextualActions: [

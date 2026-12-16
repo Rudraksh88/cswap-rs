@@ -241,7 +241,6 @@ Item {
         width: block.width - 2 * menu.hlX
         height: block.height
         hoverEnabled: true
-        cursorShape: block.actionable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: if (block.actionable) block.activated()
     }
 }
